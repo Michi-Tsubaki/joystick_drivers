@@ -1,5 +1,5 @@
 <launch>
-  <!-- assumes ds4drv is running -->
+  <!-- assumes ds5drv is running -->
   <node name="joy_node" pkg="joy" type="joy_node">
     <remap from="joy" to="joy_orig"/>
   </node>
@@ -7,6 +7,6 @@
   <node name="joy_remap" pkg="joy" type="joy_remap.py">
     <remap from="joy_in" to="joy_orig"/>
     <remap from="joy_out" to="joy"/>
-    <rosparam command="load" file="$(find joy)/config/ps4joy.yaml"/>
+    <rosparam command="load" file="$(find joy)/config/ps5joy.yaml"/>
   </node>
 </launch>
