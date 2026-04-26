@@ -6,12 +6,12 @@ mappings:
     - axes[5]
     - axes[6] * 2.0
     - axes[7] * 2.0
-    - axes[8] * -2.0
     - 0.0
-    - max(axes[10], 0.0) * -1.0
-    - min(axes[9], 0.0)
-    - min(axes[10], 0.0)
-    - max(axes[9], 0.0) * -1.0
+    - 0.0
+    - max(axes[6], 0.0) * -1.0
+    - min(axes[7], 0.0)
+    - min(axes[6], 0.0)
+    - max(axes[7], 0.0) * -1.0
     - (axes[3] - 1.0) * 0.5
     - (axes[4] - 1.0) * 0.5
     - buttons[4] * -1.0
@@ -32,10 +32,10 @@ mappings:
     - buttons[10]
     - buttons[11]
     - buttons[9]
-    - max(axes[10], 0.0)
-    - min(axes[9], 0.0) * -1.0
-    - min(axes[10], 0.0) * -1.0
-    - max(axes[9], 0.0)
+    - max(axes[6], 0.0)
+    - min(axes[7], 0.0) * -1.0
+    - min(axes[6], 0.0) * -1.0
+    - max(axes[7], 0.0)
     - buttons[6]
     - buttons[7]
     - buttons[4]

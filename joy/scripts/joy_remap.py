@@ -5,7 +5,6 @@
 import ast
 import operator as op
 import rospy
-import traceback
 from sensor_msgs.msg import Joy
 
 
@@ -26,7 +25,9 @@ class RestrictedEvaluator(object):
         }
 
     def _reval_impl(self, node, variables):
-        if isinstance(node, ast.Num):
+        if isinstance(node, ast.Constant):
+            return node.value
+        elif isinstance(node, ast.Num):  # Python < 3.8
             return node.n
         elif isinstance(node, ast.BinOp):
             op = self.operators[type(node.op)]
@@ -43,7 +44,15 @@ class RestrictedEvaluator(object):
             return variables[node.id]
         elif isinstance(node, ast.Subscript) and node.value.id in variables:
             var = variables[node.value.id]
-            idx = node.slice.value.n
+            slice_node = node.slice
+            if isinstance(slice_node, ast.Index):  # Python < 3.9
+                slice_node = slice_node.value
+            if isinstance(slice_node, ast.Constant):
+                idx = slice_node.value
+            elif isinstance(slice_node, ast.Num):  # Python < 3.8
+                idx = slice_node.n
+            else:
+                raise TypeError("Unsupported slice type: %s" % slice_node)
             try:
                 return var[idx]
             except IndexError:
@@ -55,11 +64,7 @@ class RestrictedEvaluator(object):
         expr = str(expr)
         if len(expr) > 1000:
             raise ValueError("The length of an expression must not be more than 1000 characters")
-        try:
-            return self._reval_impl(ast.parse(expr, mode='eval').body, variables)
-        except Exception as e:
-            rospy.logerr(traceback.format_exc())
-            raise e
+        return self._reval_impl(ast.parse(expr, mode='eval').body, variables)
 
 
 class JoyRemap(object):
@@ -98,6 +103,8 @@ class JoyRemap(object):
                 rospy.logerr("You are using vars other than 'buttons' or 'axes': %s" % e)
             except UnboundLocalError as e:
                 rospy.logerr("Wrong form: %s" % e)
+            except IndexError as e:
+                rospy.logerr("Index out of range in axes[%d] expression '%s': %s" % (i, exp, e))
             except Exception as e:
                 raise e
 
@@ -109,6 +116,8 @@ class JoyRemap(object):
                 rospy.logerr("You are using vars other than 'buttons' or 'axes': %s" % e)
             except UnboundLocalError as e:
                 rospy.logerr("Wrong form: %s" % e)
+            except IndexError as e:
+                rospy.logerr("Index out of range in buttons[%d] expression '%s': %s" % (i, exp, e))
             except Exception as e:
                 raise e
 
